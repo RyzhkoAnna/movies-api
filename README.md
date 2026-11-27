@@ -48,4 +48,6 @@ pytest
 
 ## CI
 
-Azure DevOps pipeline (`azure-pipelines.yml`) запускається автоматично при push у гілку `main` і виконується на self-hosted агенті.
+Azure DevOps pipeline (`azure-pipelines.yml`) запускається автоматично при push у гілку `main` і виконується на self-hosted агенті. 
+
+Тепер є GitHub Actions.
