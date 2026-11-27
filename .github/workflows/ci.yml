@@ -34,3 +34,15 @@ jobs:
 
       - name: Run unit tests
         run: python -m pytest -v
+
+  docker-pack-n-push:
+    name: Docker pack and push
+    needs: build-n-test
+    uses: ./.github/workflows/docker-pack-n-push.yml
+    with:
+      repository: annaryzhko/movies-api
+      tag: latest
+      push: ${{ github.ref == 'refs/heads/main' }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
