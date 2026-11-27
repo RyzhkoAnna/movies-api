@@ -8,9 +8,61 @@ pr: none
 pool:
   name: Default
 
-steps:
-  - script: python --version
-    displayName: Show Python version
+variables:
+  imageRepository: annaryzhko/movies-api
+  dockerRegistryServiceConnection: dockerhub
 
-  - script: docker --version
-    displayName: Show Docker version
+stages:
+  - stage: Build
+    displayName: Build and test
+    jobs:
+      - job: BuildAndTest
+        displayName: Build project and run unit tests
+        steps:
+          - script: python -m venv .venv
+            displayName: Create virtual environment
+
+          - script: .venv\Scripts\python -m pip install -r requirements-dev.txt
+            displayName: Install dependencies
+
+          - script: .venv\Scripts\python -m compileall -q app
+            displayName: Build (compile check)
+
+          - script: .venv\Scripts\python -m pytest -v --junitxml=test-results.xml
+            displayName: Run unit tests
+
+          - task: PublishTestResults@2
+            displayName: Publish test results
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: test-results.xml
+
+  - stage: Docker
+    displayName: Build and publish Docker image
+    dependsOn: Build
+    jobs:
+      - job: DockerImage
+        displayName: Build, tag and push image
+        steps:
+          - task: Docker@2
+            displayName: Build Docker image
+            inputs:
+              command: build
+              containerRegistry: $(dockerRegistryServiceConnection)
+              repository: $(imageRepository)
+              dockerfile: Dockerfile
+              tags: $(Build.BuildId)
+
+          - script: docker tag $(imageRepository):$(Build.BuildId) $(imageRepository):latest
+            displayName: Tag image as latest
+
+          - task: Docker@2
+            displayName: Push image to Docker Hub
+            inputs:
+              command: push
+              containerRegistry: $(dockerRegistryServiceConnection)
+              repository: $(imageRepository)
+              tags: |
+                $(Build.BuildId)
+                latest
