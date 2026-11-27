@@ -45,3 +45,7 @@ uvicorn app.main:app --reload
 ```bash
 pytest
 ```
+
+## CI
+
+Azure DevOps pipeline (`azure-pipelines.yml`) запускається автоматично при push у гілку `main` і виконується на self-hosted агенті.
