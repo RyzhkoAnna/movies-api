@@ -76,3 +76,27 @@ jobs:
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  helm-package:
+    name: Helm lint and package
+    needs: build-n-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Lint chart
+        run: helm lint k8s/movies --set db.password=ci
+
+      - name: Render templates
+        run: helm template movies k8s/movies --set db.password=ci
+
+      - name: Package chart
+        run: helm package k8s/movies --destination dist
+
+      - name: Upload chart artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: helm-chart
+          path: dist/*.tgz
+          if-no-files-found: error

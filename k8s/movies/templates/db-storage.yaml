@@ -1,0 +1,42 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: {{ .Release.Namespace }}-{{ .Release.Name }}-sc
+  labels:
+    {{- include "movies.labels" . | nindent 4 }}
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Release.Namespace }}-{{ .Release.Name }}-pv
+  labels:
+    {{- include "movies.labels" . | nindent 4 }}
+spec:
+  capacity:
+    storage: {{ .Values.db.storage }}
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: {{ .Release.Namespace }}-{{ .Release.Name }}-sc
+  claimRef:
+    namespace: {{ .Release.Namespace }}
+    name: {{ .Release.Name }}-db-pvc
+  hostPath:
+    path: {{ .Values.db.hostPath }}
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-db-pvc
+  labels:
+    {{- include "movies.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ .Release.Namespace }}-{{ .Release.Name }}-sc
+  resources:
+    requests:
+      storage: {{ .Values.db.storage }}
