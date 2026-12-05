@@ -22,7 +22,7 @@ on:
         required: false
         type: string
         default: Dockerfile
-            context:
+      context:
         description: Build context folder
         required: false
         type: string
