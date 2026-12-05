@@ -22,6 +22,16 @@ on:
         required: false
         type: string
         default: Dockerfile
+            context:
+        description: Build context folder
+        required: false
+        type: string
+        default: .
+      artifact-name:
+        description: Name of the image artifact
+        required: false
+        type: string
+        default: docker-image
       artifact-retention-days:
         description: How long to keep the image artifact
         required: false
@@ -55,7 +65,7 @@ jobs:
         if: ${{ inputs.push }}
         uses: docker/build-push-action@v7
         with:
-          context: .
+          context: ${{ inputs.context }}
           file: ${{ inputs.dockerfile }}
           tags: ${{ inputs.repository }}:${{ inputs.tag }}
           push: true
@@ -64,7 +74,7 @@ jobs:
         if: ${{ !inputs.push }}
         uses: docker/build-push-action@v7
         with:
-          context: .
+          context: ${{ inputs.context }}
           file: ${{ inputs.dockerfile }}
           tags: ${{ inputs.repository }}:${{ inputs.tag }}
           outputs: type=docker,dest=${{ runner.temp }}/image.tar
@@ -73,7 +83,7 @@ jobs:
         if: ${{ !inputs.push }}
         uses: actions/upload-artifact@v7
         with:
-          name: docker-image
+          name: ${{ inputs.artifact-name }}
           path: ${{ runner.temp }}/image.tar
           retention-days: ${{ inputs.artifact-retention-days }}
           if-no-files-found: error

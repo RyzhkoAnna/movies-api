@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Movies</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <h1>Список фільмів</h1>
+
+    <form id="movie-form">
+        <input id="title" placeholder="Назва" required maxlength="200">
+        <input id="year" type="number" placeholder="Рік" required min="1888" max="2100">
+        <input id="genre" placeholder="Жанр" maxlength="50">
+        <input id="rating" type="number" placeholder="Оцінка" min="0" max="10" step="0.1">
+        <label><input id="watched" type="checkbox"> Переглянуто</label>
+        <button type="submit" id="save">Додати</button>
+        <button type="button" id="cancel" hidden>Скасувати</button>
+    </form>
+
+    <p id="message"></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Назва</th>
+                <th>Рік</th>
+                <th>Жанр</th>
+                <th>Оцінка</th>
+                <th>Переглянуто</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody id="movies"></tbody>
+    </table>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

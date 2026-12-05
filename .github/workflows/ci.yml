@@ -46,3 +46,18 @@ jobs:
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+  
+  frontend-docker-pack-n-push:
+    name: Frontend Docker pack and push
+    needs: build-n-test
+    uses: ./.github/workflows/docker-pack-n-push.yml
+    with:
+      repository: annaryzhko/movies-frontend
+      tag: latest
+      push: ${{ github.ref == 'refs/heads/main' }}
+      context: frontend
+      dockerfile: frontend/Dockerfile
+      artifact-name: frontend-image
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

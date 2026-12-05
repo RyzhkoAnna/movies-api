@@ -1,0 +1,116 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Georgia, serif;
+    font-size: 22px;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    background: #f3ecdc;
+    color: #1f2a24;
+}
+
+h1 {
+    margin: 0 0 28px;
+    padding-bottom: 12px;
+    font-size: 64px;
+    font-weight: normal;
+    font-style: italic;
+    border-bottom: 6px double #1f2a24;
+}
+
+form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    align-items: center;
+}
+
+input:not([type="checkbox"]) {
+    flex: 1 1 200px;
+    padding: 16px 4px;
+    font: inherit;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid #1f2a24;
+}
+
+input:not([type="checkbox"]):focus {
+    outline: none;
+    border-bottom-color: #b5482a;
+}
+
+input[type="checkbox"] {
+    width: 26px;
+    height: 26px;
+    vertical-align: middle;
+    accent-color: #1f4d3a;
+}
+
+button {
+    padding: 16px 34px;
+    font: inherit;
+    color: #f3ecdc;
+    background: #1f4d3a;
+    border: 2px solid #1f2a24;
+    box-shadow: 3px 3px 0 #1f2a24;
+    cursor: pointer;
+}
+
+button:active {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+}
+
+button[hidden] {
+    display: none;
+}
+
+#cancel {
+    color: #1f2a24;
+    background: transparent;
+}
+
+#message {
+    min-height: 30px;
+    color: #b5482a;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 20px 12px;
+    text-align: left;
+}
+
+th {
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid #1f2a24;
+}
+
+td {
+    border-bottom: 1px dashed #8a8676;
+}
+
+td:first-child {
+    font-size: 28px;
+    font-style: italic;
+}
+
+td button {
+    margin-right: 10px;
+    padding: 12px 20px;
+    font-size: 20px;
+}
+
+td button:last-child {
+    background: #b5482a;
+}
