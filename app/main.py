@@ -1,5 +1,12 @@
-from fastapi import APIRouter, FastAPI, HTTPException, status
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.database import get_session
+from app.models import MovieRecord
 
 app = FastAPI(
     title="Movies API",
@@ -8,6 +15,8 @@ app = FastAPI(
 )
 
 router = APIRouter(prefix="/api/movies", tags=["movies"])
+
+SessionDep = Annotated[Session, Depends(get_session)]
 
 
 class MovieIn(BaseModel):
@@ -19,25 +28,16 @@ class MovieIn(BaseModel):
 
 
 class Movie(MovieIn):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
 
 
-# in-memory storage, no database for now
-movies: dict[int, Movie] = {}
-next_id = 1
-
-
-def reset_storage() -> None:
-    global next_id
-    movies.clear()
-    next_id = 1
-
-
-def find_movie(movie_id: int) -> Movie:
-    movie = movies.get(movie_id)
-    if movie is None:
+def find_movie(session: Session, movie_id: int) -> MovieRecord:
+    record = session.get(MovieRecord, movie_id)
+    if record is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Movie not found")
-    return movie
+    return record
 
 
 NOT_FOUND = {404: {"description": "Movie not found"}}
@@ -49,41 +49,42 @@ def health() -> dict[str, str]:
 
 
 @router.get("")
-def list_movies() -> list[Movie]:
+def list_movies(session: SessionDep) -> list[Movie]:
     """Return all movies in the watchlist."""
-    return list(movies.values())
+    records = session.scalars(select(MovieRecord).order_by(MovieRecord.id))
+    return [Movie.model_validate(record) for record in records]
 
 
 @router.get("/{movie_id}", responses=NOT_FOUND)
-def get_movie(movie_id: int) -> Movie:
+def get_movie(movie_id: int, session: SessionDep) -> Movie:
     """Return a single movie by id."""
-    return find_movie(movie_id)
+    return Movie.model_validate(find_movie(session, movie_id))
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_movie(data: MovieIn) -> Movie:
+def create_movie(data: MovieIn, session: SessionDep) -> Movie:
     """Add a movie to the watchlist."""
-    global next_id
-    movie = Movie(id=next_id, **data.model_dump())
-    movies[movie.id] = movie
-    next_id += 1
-    return movie
+    record = MovieRecord(**data.model_dump())
+    session.add(record)
+    session.commit()
+    return Movie.model_validate(record)
 
 
 @router.put("/{movie_id}", responses=NOT_FOUND)
-def update_movie(movie_id: int, data: MovieIn) -> Movie:
+def update_movie(movie_id: int, data: MovieIn, session: SessionDep) -> Movie:
     """Replace all fields of an existing movie."""
-    find_movie(movie_id)
-    movie = Movie(id=movie_id, **data.model_dump())
-    movies[movie_id] = movie
-    return movie
+    record = find_movie(session, movie_id)
+    for field, value in data.model_dump().items():
+        setattr(record, field, value)
+    session.commit()
+    return Movie.model_validate(record)
 
 
 @router.delete("/{movie_id}", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)
-def delete_movie(movie_id: int) -> None:
+def delete_movie(movie_id: int, session: SessionDep) -> None:
     """Remove a movie from the watchlist."""
-    find_movie(movie_id)
-    del movies[movie_id]
+    session.delete(find_movie(session, movie_id))
+    session.commit()
 
 
 app.include_router(router)

@@ -1,7 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app, reset_storage
+from app.database import engine
+from app.main import app
+from app.models import Base
 
 client = TestClient(app)
 
@@ -15,8 +17,9 @@ INTERSTELLAR = {
 
 
 @pytest.fixture(autouse=True)
-def clean_storage():
-    reset_storage()
+def clean_database():
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
 
 
 def test_health():
